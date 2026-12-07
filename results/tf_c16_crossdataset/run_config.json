@@ -1,0 +1,22 @@
+{
+ "features": [
+  "features/lmsu_tf_c16.npz",
+  "features/budapest_tf_c16.npz",
+  "features/aszed-c_tf_c16.npz",
+  "features/aszed-d_tf_c16.npz",
+  "features/warsaw_tf_c16.npz"
+ ],
+ "out": "results/tf_c16_crossdataset",
+ "models": [
+  "logreg",
+  "svm"
+ ],
+ "norms": [
+  "train",
+  "per-dataset"
+ ],
+ "cv": "group5",
+ "n_boot": 2000,
+ "jobs": 16,
+ "seed": 42
+}

@@ -1,0 +1,22 @@
+{
+ "features": [
+  "features/lmsu_koopman_c16.npz",
+  "features/budapest_koopman_c16.npz",
+  "features/aszed-c_koopman_c16.npz",
+  "features/aszed-d_koopman_c16.npz",
+  "features/warsaw_koopman_c16.npz"
+ ],
+ "out": "results/koopman_c16_crossdataset",
+ "models": [
+  "logreg",
+  "svm"
+ ],
+ "norms": [
+  "train",
+  "per-dataset"
+ ],
+ "cv": "group5",
+ "n_boot": 2000,
+ "jobs": 16,
+ "seed": 42
+}

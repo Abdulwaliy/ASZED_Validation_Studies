@@ -1,0 +1,46 @@
+# HTCondor: all four feature sets on 5 datasets with the harmonised 16-channel montage
+# (same channels, same order, average reference). Koopman uses the fixed v16 extractor.
+# 4 feature sets x 5 datasets = 20 jobs.  Submit from the repo root:  condor_submit cluster/extract_c16.sub
+
+universe       = vanilla
+getenv         = True
+executable     = /home/o.solagbade/miniforge3/envs/eeg_val/bin/python
+initialdir     = /data/project/harmonize/o.solagbade/aszed_validation/repo
+environment    = "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1"
+
+request_cpus   = 16
+request_memory = 16G
+request_disk   = 2G
+
+arguments = cluster/extract_with_subjects.py \
+            --dataset $(ds) --kind $(kind) --data-dir $(datadir) \
+            --extractor lmsu/$(extractor).py --montage canonical16 \
+            --workers 16 --subject-map-dir ../meta \
+            --out features/$(ds)_$(kind)_c16.npz
+
+log    = logs/c16_$(ds)_$(kind).log
+output = logs/c16_$(ds)_$(kind).out
+error  = logs/c16_$(ds)_$(kind).err
+
+queue kind, extractor, ds, datadir from (
+    tf,      extractor_time_freq_v15, lmsu,     data/lmsu
+    tf,      extractor_time_freq_v15, budapest, data/budapest
+    tf,      extractor_time_freq_v15, aszed-c,  data/aszed-c
+    tf,      extractor_time_freq_v15, aszed-d,  data/aszed-d
+    tf,      extractor_time_freq_v15, warsaw,   ../raw/warsaw
+    koopman, extractor_koopman_v16,   lmsu,     data/lmsu
+    koopman, extractor_koopman_v16,   budapest, data/budapest
+    koopman, extractor_koopman_v16,   aszed-c,  data/aszed-c
+    koopman, extractor_koopman_v16,   aszed-d,  data/aszed-d
+    koopman, extractor_koopman_v16,   warsaw,   ../raw/warsaw
+    wavelet, extractor_wavelet_v15,   lmsu,     data/lmsu
+    wavelet, extractor_wavelet_v15,   budapest, data/budapest
+    wavelet, extractor_wavelet_v15,   aszed-c,  data/aszed-c
+    wavelet, extractor_wavelet_v15,   aszed-d,  data/aszed-d
+    wavelet, extractor_wavelet_v15,   warsaw,   ../raw/warsaw
+    all,     extractor_all_v15,       lmsu,     data/lmsu
+    all,     extractor_all_v15,       budapest, data/budapest
+    all,     extractor_all_v15,       aszed-c,  data/aszed-c
+    all,     extractor_all_v15,       aszed-d,  data/aszed-d
+    all,     extractor_all_v15,       warsaw,   ../raw/warsaw
+)

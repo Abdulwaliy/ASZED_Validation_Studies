@@ -1,0 +1,22 @@
+# HTCondor: domain-shift part 1, power spectra from raw EEG of all 5 datasets (harmonised 16 channels).
+# Submit from the repo root:   condor_submit cluster/domain_shift_psd.sub
+
+universe       = vanilla
+getenv         = True
+executable     = /home/o.solagbade/miniforge3/envs/eeg_val/bin/python
+initialdir     = /data/project/harmonize/o.solagbade/aszed_validation/repo
+environment    = "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1"
+
+request_cpus   = 16
+request_memory = 16G
+request_disk   = 2G
+
+arguments = cluster/domain_shift.py --part psd \
+            --datasets lmsu=data/lmsu budapest=data/budapest aszed-c=data/aszed-c aszed-d=data/aszed-d warsaw=../raw/warsaw \
+            --subject-map-dir ../meta --out results/domain_shift --workers 16
+
+log    = logs/domain_shift_psd.log
+output = logs/domain_shift_psd.out
+error  = logs/domain_shift_psd.err
+
+queue
