@@ -1,0 +1,23 @@
+# HTCondor: ASZED confound checks (sex, age) for 4 feature sets x 2 devices.
+# Submit from the repo root:   condor_submit cluster/confound_check.sub
+
+universe       = vanilla
+getenv         = True
+executable     = /home/o.solagbade/miniforge3/envs/eeg_val/bin/python
+initialdir     = /data/project/harmonize/o.solagbade/aszed_validation/repo
+environment    = "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1"
+
+request_cpus   = 1
+request_memory = 8G
+request_disk   = 1G
+
+arguments = cluster/confound_check.py --meta ../meta/aszed_inventory.csv \
+            --features features/aszed-$(dev)_tf_v15.npz features/aszed-$(dev)_koopman_v15.npz \
+                       features/aszed-$(dev)_wavelet_v15.npz features/aszed-$(dev)_all_v15.npz \
+            --out results/confounds_aszed-$(dev) --n-balanced-draws 50
+
+log    = logs/confounds_$(dev).log
+output = logs/confounds_$(dev).out
+error  = logs/confounds_$(dev).err
+
+queue dev in (d, c)

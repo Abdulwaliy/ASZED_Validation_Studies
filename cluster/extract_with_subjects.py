@@ -28,7 +28,7 @@ import numpy as np
 warnings.filterwarnings("ignore")
 
 EXTRACTOR_FUNCS = {  # entry-point name inside each v15 extractor file
-    "koopman": "extract_all_balanced_koopman_features",   # extractor_koopman_v15.py
+    "koopman": "extract_all_balanced_koopman_features",   # extractor_koopman_v15.py / v16.py
     "tf": "extract_all_balanced_timefreq_features",       # extractor_time_freq_v15.py
     "wavelet": "extract_all_balanced_wavelet_features",   # extractor_wavelet_v15.py
     "all": "extract_all_enhanced_features",               # extractor_all_v15.py (paper's multiview set)
@@ -47,8 +47,43 @@ def _load(ext_path):
     return _ext
 
 
+CANONICAL16 = ["F7", "F3", "F4", "F8", "T3", "C3", "CZ", "C4", "T4", "T5", "P3", "PZ", "P4", "T6", "O1", "O2"]
+ALIASES_1010 = {"T7": "T3", "T8": "T4", "P7": "T5", "P8": "T6"}   # 10-10 names -> 10-20 names
+
+
+def canonical_name(ch):
+    """'EEG F3-LE' -> 'F3', 'Fp1[1]' -> 'FP1', 'T7' -> 'T3', 'Cz' -> 'CZ'."""
+    import re
+    n = re.sub(r"\[\d+\]$", "", ch.strip())
+    n = re.sub(r"^(EEG|EOG|ECG|EMG)\s+", "", n, flags=re.I)
+    n = re.sub(r"[-_](LE|RE|A1|A2|M1|M2|REF|AVG|AR|CZ|LINKED)$", "", n, flags=re.I)
+    n = n.strip().upper()
+    return ALIASES_1010.get(n, n)
+
+
+def apply_montage(raw, montage, n_ch):
+    if montage == "first19":                       # v15 behaviour: first n channels in file order
+        raw.pick(raw.ch_names[:n_ch])
+        return raw
+    # canonical16: same 16 channels, same order, average reference, in every dataset
+    mapping, seen = {}, set()
+    for ch in raw.ch_names:
+        c = canonical_name(ch)
+        if c in CANONICAL16 and c not in seen:
+            mapping[ch] = c; seen.add(c)
+    missing = [c for c in CANONICAL16 if c not in seen]
+    if missing:
+        raise ValueError(f"channels missing for canonical16: {missing}; file has {raw.ch_names}")
+    raw.pick(list(mapping))
+    raw.rename_channels(mapping)
+    raw.reorder_channels(CANONICAL16)
+    raw.set_channel_types({c: "eeg" for c in CANONICAL16})
+    raw.set_eeg_reference("average", projection=False, verbose=False)
+    return raw
+
+
 def process_file(args):
-    ext_path, func_name, f, sfreq, seg_len, overlap, n_ch = args
+    ext_path, func_name, f, sfreq, seg_len, overlap, n_ch, montage = args
     import mne
     from sklearn.preprocessing import RobustScaler
     ext = _load(ext_path)
@@ -56,7 +91,10 @@ def process_file(args):
     t0 = time.time()
     with contextlib.redirect_stdout(io.StringIO()):  # silence PyDMD's ADMM prints
         raw = mne.io.read_raw_edf(f, preload=True, verbose=False)
-        raw.pick(raw.ch_names[:n_ch])
+        try:
+            raw = apply_montage(raw, montage, n_ch)
+        except ValueError as e:
+            return f, np.zeros((0, 0), dtype=np.float32), f"SKIPPED ({e})", time.time() - t0
         raw.resample(sfreq)
         d = raw.get_data()
         d = ext.notch_filter(d, sfreq, [50.0], verbose=False)
@@ -89,6 +127,8 @@ def main():
     ap.add_argument("--overlap", type=float, default=0.5)
     ap.add_argument("--n-channels", type=int, default=19,
                     help="same as original raw.pick(ch_names[:19]); see README on montage")
+    ap.add_argument("--montage", default="first19", choices=["first19", "canonical16"],
+                    help="first19 = v15 behaviour; canonical16 = same 16 10-20 channels, same order, average reference")
     ap.add_argument("--subject-map", default=None, help="CSV with columns file,subject")
     ap.add_argument("--subject-map-dir", default=None,
                     help="use <dir>/<dataset>_subject_map.csv if it exists (for batch jobs)")
@@ -107,9 +147,9 @@ def main():
         with open(a.subject_map) as fh:
             smap = {r["file"]: r["subject"] for r in csv.DictReader(fh)}
 
-    print(f"[{a.dataset}] {len(files)} files, {a.workers} workers", flush=True)
+    print(f"[{a.dataset}] {len(files)} files, {a.workers} workers, montage={a.montage}", flush=True)
     jobs = [(a.extractor, EXTRACTOR_FUNCS[a.kind], f, a.sfreq, a.segment_length,
-             a.overlap, a.n_channels) for f in files]
+             a.overlap, a.n_channels, a.montage) for f in files]
     X, y, groups, srcs = [], [], [], []
     t0 = time.time()
     with ProcessPoolExecutor(a.workers) as ex:
@@ -122,6 +162,8 @@ def main():
                 y += [label] * len(feats)
                 groups += [subj] * len(feats)
                 srcs += [name] * len(feats)
+            if isinstance(bad, str):
+                print(f"  {i}/{len(files)} {name}: {bad}", flush=True); continue
             print(f"  {i}/{len(files)} {name}: {len(feats)} segs, {bad} failed, {dt:.1f}s", flush=True)
 
     X = np.vstack(X); y = np.array(y); groups = np.array(groups); srcs = np.array(srcs)
