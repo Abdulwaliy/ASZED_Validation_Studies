@@ -1,0 +1,46 @@
+# HTCondor: team's residual network, subject-wise, 4 feature sets x 5 training datasets = 20 jobs.
+# Each job: 5-fold subject-wise CV on its training dataset + training on all of it and testing on the 4 others.
+# Submit from the repo root:   condor_submit cluster/residual.sub
+# Expected time: a few minutes (ASZED, Budapest) to about 2 hours (Warsaw, 7,173 segments).
+
+universe       = vanilla
+getenv         = True
+executable     = /home/o.solagbade/miniforge3/envs/eeg_val/bin/python
+initialdir     = /data/project/harmonize/o.solagbade/aszed_validation/repo
+environment    = "OMP_NUM_THREADS=8 TF_CPP_MIN_LOG_LEVEL=2 CUDA_VISIBLE_DEVICES="
+
+request_cpus   = 8
+request_memory = 16G
+request_disk   = 2G
+requirements   = (Arch == "X86_64")
+
+arguments = cluster/residual_subjectwise.py --classifier lmsu/classifier_All-ACC-opt.py \
+            --train features/$(ds)_$(kind)_c16.npz --tests features/*_$(kind)_c16.npz \
+            --out results/residual_$(kind)_c16 --threads 8
+
+log    = logs/residual_$(kind)_$(ds).log
+output = logs/residual_$(kind)_$(ds).out
+error  = logs/residual_$(kind)_$(ds).err
+
+queue kind, ds from (
+    all, lmsu
+    all, budapest
+    all, aszed-c
+    all, aszed-d
+    all, warsaw
+    tf, lmsu
+    tf, budapest
+    tf, aszed-c
+    tf, aszed-d
+    tf, warsaw
+    koopman, lmsu
+    koopman, budapest
+    koopman, aszed-c
+    koopman, aszed-d
+    koopman, warsaw
+    wavelet, lmsu
+    wavelet, budapest
+    wavelet, aszed-c
+    wavelet, aszed-d
+    wavelet, warsaw
+)

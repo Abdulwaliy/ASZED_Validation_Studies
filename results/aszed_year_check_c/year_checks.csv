@@ -1,0 +1,29 @@
+file,test,n_subjects,n_pos,AUC,lo,hi,seed_sd,note
+aszed-c_tf_c16,0 features -> diagnosis,76.0,52.0,0.5953525641025641,0.4562340654805576,0.7247649485930735,0.029841275539732953,
+aszed-c_tf_c16,1 amplitude alone -> diagnosis,76.0,52.0,0.5504807692307693,0.41645669063359547,0.6830799724585718,0.00793876030544925,
+aszed-c_tf_c16,2 recording year alone -> diagnosis,76.0,52.0,0.22195512820512822,0.11095531545951716,0.3456604231366459,0.003913998314685838,
+aszed-c_tf_c16,"3 features -> diagnosis, 2022 only",,,,,,,too few subjects
+aszed-c_tf_c16,"3 features -> diagnosis, 2023 only",72.0,48.0,0.640625,0.5121262431603076,0.7722019366458704,0.018783727381748622,
+aszed-c_tf_c16,"4 features -> recording year, controls only",,,,,,,too few subjects
+aszed-c_tf_c16,"4 features -> recording year, patients only",52.0,48.0,0.8802083333333334,0.6103794642857143,1.0,0.01141088661469096,
+aszed-c_koopman_c16,0 features -> diagnosis,76.0,52.0,0.530448717948718,0.39022321428571427,0.6681833873192221,0.011891414396852007,
+aszed-c_koopman_c16,1 amplitude alone -> diagnosis,76.0,52.0,0.5504807692307693,0.41645669063359547,0.6830799724585718,0.00793876030544925,
+aszed-c_koopman_c16,2 recording year alone -> diagnosis,76.0,52.0,0.22195512820512822,0.11095531545951716,0.3456604231366459,0.003913998314685838,
+aszed-c_koopman_c16,"3 features -> diagnosis, 2022 only",,,,,,,too few subjects
+aszed-c_koopman_c16,"3 features -> diagnosis, 2023 only",72.0,48.0,0.4722222222222222,0.3316579008667721,0.6171171842863019,0.031095296079497375,
+aszed-c_koopman_c16,"4 features -> recording year, controls only",,,,,,,too few subjects
+aszed-c_koopman_c16,"4 features -> recording year, patients only",52.0,48.0,0.9166666666666666,0.7060575719649562,1.0,0.012147816447594377,
+aszed-c_wavelet_c16,0 features -> diagnosis,76.0,52.0,0.6089743589743589,0.4705749650147179,0.7300696477361436,0.03481807938704403,
+aszed-c_wavelet_c16,1 amplitude alone -> diagnosis,76.0,52.0,0.5504807692307693,0.41645669063359547,0.6830799724585718,0.00793876030544925,
+aszed-c_wavelet_c16,2 recording year alone -> diagnosis,76.0,52.0,0.22195512820512822,0.11095531545951716,0.3456604231366459,0.003913998314685838,
+aszed-c_wavelet_c16,"3 features -> diagnosis, 2022 only",,,,,,,too few subjects
+aszed-c_wavelet_c16,"3 features -> diagnosis, 2023 only",72.0,48.0,0.5911458333333333,0.4578621638593381,0.720137253018355,0.017459789009409216,
+aszed-c_wavelet_c16,"4 features -> recording year, controls only",,,,,,,too few subjects
+aszed-c_wavelet_c16,"4 features -> recording year, patients only",52.0,48.0,0.7395833333333333,0.14100000000000001,1.0,0.05284854539152421,
+aszed-c_all_c16,0 features -> diagnosis,76.0,52.0,0.5456730769230769,0.4114772727272727,0.6809866522366521,0.043534325631830774,
+aszed-c_all_c16,1 amplitude alone -> diagnosis,76.0,52.0,0.5504807692307693,0.41645669063359547,0.6830799724585718,0.00793876030544925,
+aszed-c_all_c16,2 recording year alone -> diagnosis,76.0,52.0,0.22195512820512822,0.11095531545951716,0.3456604231366459,0.003913998314685838,
+aszed-c_all_c16,"3 features -> diagnosis, 2022 only",,,,,,,too few subjects
+aszed-c_all_c16,"3 features -> diagnosis, 2023 only",72.0,48.0,0.5477430555555556,0.4110638297872341,0.6818300189393939,0.03350469552038315,
+aszed-c_all_c16,"4 features -> recording year, controls only",,,,,,,too few subjects
+aszed-c_all_c16,"4 features -> recording year, patients only",52.0,48.0,0.7395833333333333,0.1517104714226116,1.0,0.009660019266141346,
