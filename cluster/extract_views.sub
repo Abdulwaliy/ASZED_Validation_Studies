@@ -1,0 +1,37 @@
+# HTCondor: time-frequency, wavelet and combined ("all") v15 features, 3 views x 4 datasets = 12 jobs.
+# Submit from the repo root:   condor_submit cluster/extract_views.sub
+
+universe       = vanilla
+getenv         = True
+executable     = /home/o.solagbade/miniforge3/envs/eeg_val/bin/python
+initialdir     = /data/project/harmonize/o.solagbade/aszed_validation/repo
+environment    = "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1"
+
+request_cpus   = 16
+request_memory = 16G
+request_disk   = 2G
+
+arguments = cluster/extract_with_subjects.py \
+            --dataset $(ds) --kind $(kind) --data-dir data/$(ds) \
+            --extractor lmsu/$(extractor).py \
+            --workers 16 --subject-map-dir ../meta \
+            --out features/$(ds)_$(kind)_v15.npz
+
+log    = logs/extract_$(ds)_$(kind).log
+output = logs/extract_$(ds)_$(kind).out
+error  = logs/extract_$(ds)_$(kind).err
+
+queue kind, extractor, ds from (
+    tf,      extractor_time_freq_v15, lmsu
+    tf,      extractor_time_freq_v15, budapest
+    tf,      extractor_time_freq_v15, aszed-c
+    tf,      extractor_time_freq_v15, aszed-d
+    wavelet, extractor_wavelet_v15,   lmsu
+    wavelet, extractor_wavelet_v15,   budapest
+    wavelet, extractor_wavelet_v15,   aszed-c
+    wavelet, extractor_wavelet_v15,   aszed-d
+    all,     extractor_all_v15,       lmsu
+    all,     extractor_all_v15,       budapest
+    all,     extractor_all_v15,       aszed-c
+    all,     extractor_all_v15,       aszed-d
+)

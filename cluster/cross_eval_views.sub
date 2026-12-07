@@ -1,0 +1,25 @@
+# HTCondor: cross-dataset evaluation for the tf, wavelet and all feature sets (3 jobs).
+# Submit only after extract_views.sub has finished:   condor_submit cluster/cross_eval_views.sub
+
+universe       = vanilla
+getenv         = True
+executable     = /home/o.solagbade/miniforge3/envs/eeg_val/bin/python
+initialdir     = /data/project/harmonize/o.solagbade/aszed_validation/repo
+environment    = "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1"
+
+request_cpus   = 16
+request_memory = 16G
+request_disk   = 2G
+
+arguments = cluster/cross_dataset_eval.py \
+            --features features/lmsu_$(kind)_v15.npz features/budapest_$(kind)_v15.npz \
+                       features/aszed-c_$(kind)_v15.npz features/aszed-d_$(kind)_v15.npz \
+            --out results/$(kind)_v15_crossdataset \
+            --models logreg svm --norms train per-dataset \
+            --cv group5 --n-boot 2000 --jobs 16
+
+log    = logs/cross_eval_$(kind).log
+output = logs/cross_eval_$(kind).out
+error  = logs/cross_eval_$(kind).err
+
+queue kind in (tf, wavelet, all)

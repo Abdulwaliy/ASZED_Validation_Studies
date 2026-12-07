@@ -28,7 +28,10 @@ import numpy as np
 warnings.filterwarnings("ignore")
 
 EXTRACTOR_FUNCS = {  # entry-point name inside each v15 extractor file
-    "koopman": "extract_all_balanced_koopman_features",
+    "koopman": "extract_all_balanced_koopman_features",   # extractor_koopman_v15.py
+    "tf": "extract_all_balanced_timefreq_features",       # extractor_time_freq_v15.py
+    "wavelet": "extract_all_balanced_wavelet_features",   # extractor_wavelet_v15.py
+    "all": "extract_all_enhanced_features",               # extractor_all_v15.py (paper's multiview set)
 }
 
 _ext = None

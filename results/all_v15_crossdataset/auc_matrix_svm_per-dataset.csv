@@ -1,0 +1,5 @@
+train,aszed-c,aszed-d,budapest,lmsu
+aszed-c,0.627,0.143,0.537,0.536
+aszed-d,0.418,0.886,0.708,0.519
+budapest,0.478,0.731,0.563,0.662
+lmsu,0.393,0.191,0.559,0.896
