@@ -1,0 +1,26 @@
+# HTCondor submit file: Koopman v15 feature extraction, one job per dataset.
+# Submit from the repo root:   condor_submit cluster/extract_koopman.sub
+# Watch:                       condor_q          (and: tail -f logs/extract_lmsu.out)
+
+universe       = vanilla
+getenv         = True
+executable     = /home/o.solagbade/miniforge3/envs/eeg_val/bin/python
+initialdir     = /data/project/harmonize/o.solagbade/aszed_validation/repo
+environment    = "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1"
+
+request_cpus   = 16
+request_memory = 16G
+request_disk   = 2G
+
+arguments = cluster/extract_with_subjects.py \
+            --dataset $(ds) --data-dir data/$(ds) \
+            --extractor lmsu/extractor_koopman_v15.py \
+            --workers 16 \
+            --subject-map-dir ../meta \
+            --out features/$(ds)_koopman_v15.npz
+
+log    = logs/extract_$(ds).log
+output = logs/extract_$(ds).out
+error  = logs/extract_$(ds).err
+
+queue ds in (lmsu, budapest, aszed-c, aszed-d)
